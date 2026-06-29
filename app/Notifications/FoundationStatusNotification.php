@@ -39,6 +39,8 @@ class FoundationStatusNotification extends Notification
 
             'jenis_pengujian' =>
                 $this->soilTest->jenis_pengujian,
+
+            'pengajuan_id' => $this->soilTest->id,
         ];
     }
 }

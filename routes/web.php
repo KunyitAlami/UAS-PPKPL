@@ -10,6 +10,7 @@ use App\Http\Controllers\PetugasLapanganController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PemilikController;
 use App\Http\Controllers\PetugasLabController;
+use App\Http\Controllers\ReTestController;
 
 /*
 |--------------------------------------------------------------------------
@@ -98,6 +99,11 @@ Route::middleware('auth')->group(function () {
         )->name('notifications.index');
 
     });
+
+    Route::post(
+        '/re-test/{id}',
+        [ReTestController::class, 'store']
+    )->name('retest.store');
 
     // US 1.2 Pengajuan input lokasi petugas lapangan
     Route::prefix('petugas_lapangan')->group(function () {

@@ -5,25 +5,39 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\SoilTestModel;
 use App\Models\ProyekModel;
+use App\Models\ReTest;
 use Illuminate\Support\Facades\Auth;
 
 class PengajuanController extends Controller
 {
     public function index()
     {
-        // Menampilkan riwayat pengajuan milik kontraktor yang sedang login
-        $pengajuans = SoilTestModel::where('kontraktor_id', Auth::id())
-                        ->with('proyek') // Load relasi proyek
-                        ->get();
-                        
-        return view('kontraktor.pengajuan.index', compact('pengajuans'));
+        $pengajuans = SoilTestModel::where(
+                'kontraktor_id',
+                Auth::id()
+            )
+            ->with('proyek')
+            ->latest()
+            ->get();
+
+        return view(
+            'kontraktor.pengajuan.index',
+            compact('pengajuans')
+        );
     }
 
     public function create()
     {
-        // Mengambil daftar proyek untuk dipilih di dropdown form
         $proyeks = ProyekModel::all();
-        return view('kontraktor.pengajuan.create', compact('proyeks'));
+
+        $retests = ReTest::with('pengajuan.proyek')
+            ->where('status', 'Menunggu')
+            ->get();
+
+        return view(
+            'kontraktor.pengajuan.create',
+            compact('proyeks', 'retests')
+        );
     }
 
     public function store(Request $request)
@@ -31,15 +45,30 @@ class PengajuanController extends Controller
         $request->validate([
             'proyek_id' => 'required|exists:proyek,id',
             'jenis_pengujian' => 'required|string',
+            'retest_id' => 'nullable|exists:re_tests,id',
         ]);
 
         SoilTestModel::create([
             'proyek_id' => $request->proyek_id,
-            'kontraktor_id' => Auth::id(), // Ambil ID user yang login
+            'kontraktor_id' => Auth::id(),
             'jenis_pengujian' => $request->jenis_pengujian,
-            'status' => 'aktif', // Status awal sesuai User Journey
+            'status' => 'aktif',
         ]);
 
-        return redirect()->route('pengajuan.index')->with('success', 'Jadwal uji tanah berhasil diajukan!');
+        // Jika pengajuan berasal dari Re-Test
+        if ($request->filled('retest_id')) {
+
+            ReTest::find($request->retest_id)
+                ->update([
+                    'status' => 'Diproses'
+                ]);
+        }
+
+        return redirect()
+            ->route('pengajuan.index')
+            ->with(
+                'success',
+                'Jadwal uji tanah berhasil diajukan!'
+            );
     }
 }

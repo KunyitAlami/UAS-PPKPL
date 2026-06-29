@@ -42,6 +42,25 @@
             <span class="inline-block px-2 py-1 text-xs rounded-lg {{ $color }}">
                 {{ $notif->data['status'] }}
             </span>
+            @if(strtolower($notif->data['status']) == 'tidak layak')
+
+                <form
+                    action="{{ route('retest.store', $notif->data['pengajuan_id']) }}"
+                    method="POST"
+                    class="mt-4">
+
+                    @csrf
+
+                    <button
+                        class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg">
+
+                        Ajukan Re-Test
+
+                    </button>
+
+                </form>
+
+            @endif
 
         </div>
     @empty
